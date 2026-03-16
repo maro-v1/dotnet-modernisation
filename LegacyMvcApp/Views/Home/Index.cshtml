@@ -1,0 +1,78 @@
+@{
+    ViewBag.Title = "Home";
+}
+
+<h2>@ViewBag.Title</h2>
+<p>@ViewBag.Message</p>
+
+<div style="margin-top: 30px;">
+    <h3>What This Example Demonstrates</h3>
+    <p>
+        This is a minimal .NET Framework 4.8 ASP.NET MVC application that demonstrates common
+        configuration anti-patterns found in legacy UKHSA applications.
+    </p>
+
+    <h4>Key Files to Review:</h4>
+    <ul>
+        <li><code>Web.config</code> - Contains all configuration with sensitive values embedded</li>
+        <li><code>Global.asax.cs</code> - Shows how configuration is accessed at application startup</li>
+        <li><code>Controllers/DataController.cs</code> - Demonstrates ConfigurationManager usage</li>
+    </ul>
+
+    <h4>Configuration Anti-Patterns Shown:</h4>
+    <ol>
+        <li><strong>Database Connection Strings</strong> - Passwords stored in plain text in Web.config</li>
+        <li><strong>Azure AD / Entra ID</strong> - ClientId, TenantId, and ClientSecret in configuration file</li>
+        <li><strong>SFTP Credentials</strong> - Username and password for external SFTP servers</li>
+        <li><strong>Network Shares</strong> - Domain credentials for accessing file shares</li>
+        <li><strong>API Keys</strong> - External API keys and secrets in plain text</li>
+        <li><strong>Encryption Keys</strong> - Application encryption keys stored in config</li>
+        <li><strong>SMTP Credentials</strong> - Email server passwords in configuration</li>
+    </ol>
+
+    <h4>Why This Is Problematic:</h4>
+    <ul>
+        <li>✗ Secrets committed to source control (security risk)</li>
+        <li>✗ No separation between environments (Dev/Test/Prod use same file structure)</li>
+        <li>✗ No audit trail for who accessed secrets</li>
+        <li>✗ Difficult to rotate credentials (requires code deployment)</li>
+        <li>✗ Everyone with repo access can see production credentials</li>
+        <li>✗ Credentials visible in plain text in deployed applications</li>
+    </ul>
+
+    <h4>Modern .NET 8+ Approach:</h4>
+    <ul>
+        <li>✓ Azure Key Vault for secrets</li>
+        <li>✓ Managed Identity for authentication (no passwords needed)</li>
+        <li>✓ User Secrets for local development</li>
+        <li>✓ Environment-specific appsettings.{Environment}.json files</li>
+        <li>✓ Configuration providers that never log sensitive values</li>
+        <li>✓ Secrets never committed to source control</li>
+    </ul>
+
+    <h4>Testing the Configuration Access:</h4>
+    <p>
+        The <code>DataController</code> provides endpoints to demonstrate how legacy applications
+        access configuration values:
+    </p>
+    <ul>
+        <li><code>/Data/ConfigInfo</code> - Shows what configuration values are loaded</li>
+        <li><code>/Data/TestDatabaseConnection</code> - Demonstrates connection string retrieval</li>
+        <li><code>/Data/TestSftpConnection</code> - Demonstrates SFTP credential retrieval</li>
+    </ul>
+</div>
+
+<div style="margin-top: 40px; padding: 20px; background-color: #e7f3ff; border-left: 4px solid #2196F3;">
+    <h4>📚 Next Steps for Modernization</h4>
+    <p>
+        When modernizing this application to .NET 8+:
+    </p>
+    <ol>
+        <li>Migrate secrets to Azure Key Vault</li>
+        <li>Implement Managed Identity for Azure resources</li>
+        <li>Use IConfiguration with providers instead of ConfigurationManager</li>
+        <li>Set up proper environment-specific configuration</li>
+        <li>Implement secret rotation procedures</li>
+        <li>Add proper logging (without exposing secrets)</li>
+    </ol>
+</div>

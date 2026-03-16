@@ -1,0 +1,219 @@
+@model List<ModernizedApp.Models.Patient>
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<style>
+    .info-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+    }
+    .info-card h2 {
+        color: #0066cc;
+        margin-top: 0;
+    }
+    .comparison {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin: 2rem 0;
+    }
+    .comparison-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        border: 2px solid #ddd;
+    }
+    .comparison-card.legacy {
+        border-color: #cc0000;
+    }
+    .comparison-card.modern {
+        border-color: #00aa00;
+    }
+    .comparison-card h3 {
+        margin-top: 0;
+    }
+    .legacy h3 { color: #cc0000; }
+    .modern h3 { color: #00aa00; }
+    code {
+        background: #f5f5f5;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+    }
+    pre {
+        background: #f5f5f5;
+        padding: 1rem;
+        border-radius: 4px;
+        overflow-x: auto;
+        font-size: 0.875rem;
+    }
+    ul {
+        line-height: 1.8;
+    }
+    .highlight {
+        background-color: #fffbcc;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+    }
+    th, td {
+        padding: 0.75rem;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+    th {
+        background-color: #0066cc;
+        color: white;
+    }
+    .success {
+        color: #00aa00;
+        font-weight: 600;
+    }
+</style>
+
+<div class="info-card">
+    <h2>Welcome to the Modern .NET 8 Application</h2>
+    <p>
+        This application demonstrates modern .NET patterns and best practices for cloud-native applications.
+        It shows the <strong>correct way</strong> to build .NET applications in 2026.
+    </p>
+    <p class="success">
+        ✓ Secrets in Azure Key Vault (not source control)<br />
+        ✓ Managed Identity (no passwords)<br />
+        ✓ Built-in Dependency Injection<br />
+        ✓ Strongly-typed Configuration (Options pattern)<br />
+        ✓ Environment-based settings<br />
+        ✓ Modern async/await patterns
+    </p>
+</div>
+
+<div class="info-card">
+    <h2>Key Improvements Over Legacy .NET Framework</h2>
+
+    <div class="comparison">
+        <div class="comparison-card legacy">
+            <h3>❌ Legacy (.NET Framework 4.8)</h3>
+            <ul>
+                <li><strong>Secrets in Web.config</strong> - committed to source control</li>
+                <li><strong>ConfigurationManager</strong> - static, global, hard to test</li>
+                <li><strong>No built-in DI</strong> - manual instantiation or third-party tools</li>
+                <li><strong>SQL authentication</strong> - passwords in connection strings</li>
+                <li><strong>Global.asax</strong> - complex application lifecycle</li>
+                <li><strong>Single configuration file</strong> - all environments mixed</li>
+            </ul>
+        </div>
+
+        <div class="comparison-card modern">
+            <h3>✓ Modern (.NET 8)</h3>
+            <ul>
+                <li><strong>Secrets in Key Vault</strong> - accessed via Managed Identity</li>
+                <li><strong>IConfiguration + Options</strong> - injected, testable, type-safe</li>
+                <li><strong>Built-in DI</strong> - constructor injection everywhere</li>
+                <li><strong>Managed Identity</strong> - no passwords needed!</li>
+                <li><strong>Program.cs</strong> - simple, clear entry point</li>
+                <li><strong>Multiple config sources</strong> - appsettings.json + environment + Key Vault</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="info-card">
+    <h2>Configuration Management Comparison</h2>
+
+    <h3>Legacy Approach:</h3>
+    <pre>// OLD: Direct access to Web.config (static, untestable)
+var dbPassword = ConfigurationManager.AppSettings["DatabasePassword"];
+var apiKey = ConfigurationManager.AppSettings["ApiKey"];
+
+// Secrets exposed in Web.config:
+&lt;appSettings&gt;
+  &lt;add key="DatabasePassword" value="MyPassword123!" /&gt;  &lt;!-- DANGER! --&gt;
+  &lt;add key="ApiKey" value="secret-api-key-12345" /&gt;      &lt;!-- DANGER! --&gt;
+&lt;/appSettings&gt;</pre>
+
+    <h3>Modern Approach:</h3>
+    <pre>// NEW: Strongly-typed options injected via DI (testable, safe)
+public class DataService : IDataService
+{
+    private readonly IOptions&lt;ExternalApiOptions&gt; _apiOptions;
+
+    public DataService(IOptions&lt;ExternalApiOptions&gt; apiOptions)
+    {
+        _apiOptions = apiOptions; // Injected by DI container
+    }
+
+    public async Task CallApiAsync()
+    {
+        var apiKey = _apiOptions.Value.ApiKey; // From Key Vault!
+    }
+}
+
+// appsettings.json (no secrets - just structure):
+{
+  "ExternalApi": {
+    "BaseUrl": "https://api.example.com",
+    "Timeout": 30
+    // ApiKey loaded from Key Vault, not here!
+  }
+}</pre>
+</div>
+
+<div class="info-card">
+    <h2>Sample Patient Data (from modern IDataService)</h2>
+    <p>This data is fetched using dependency injection and configured via IOptions&lt;DatabaseOptions&gt;:</p>
+
+    @if (Model != null && Model.Any())
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>NHS Number</th>
+                    <th>Name</th>
+                    <th>Date of Birth</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var patient in Model)
+                {
+                    <tr>
+                        <td>@patient.NhsNumber</td>
+                        <td>@patient.FirstName @patient.LastName</td>
+                        <td>@patient.DateOfBirth.ToString("yyyy-MM-dd")</td>
+                        <td>@patient.Email</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>No patient data available.</p>
+    }
+</div>
+
+<div class="info-card">
+    <h2>Explore the Modern Patterns</h2>
+    <p>Navigate through this application to see modern .NET patterns in action:</p>
+    <ul>
+        <li><strong><a asp-controller="Data" asp-action="Index">Configuration Page</a></strong> - See how configuration works without exposing secrets</li>
+        <li><strong><a asp-controller="Home" asp-action="About">About Page</a></strong> - Learn about the modernization benefits</li>
+    </ul>
+    <p>
+        <strong>For Engineers:</strong> Review the source code in <code>ModernizedApp/</code> folder to see implementation details.
+        Each file has extensive comments explaining the patterns and contrasting with legacy approaches.
+    </p>
+    <p>
+        <strong>For Presenters:</strong> Use the talking points in <code>DemoGuide/</code> to explain each pattern to non-technical audiences.
+    </p>
+</div>

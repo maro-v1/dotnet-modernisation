@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Legacy MVC App</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background-color: #005a9c;
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            margin: 0;
+            padding: 0 20px;
+        }
+        .warning-banner {
+            background-color: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .warning-banner h3 {
+            margin-top: 0;
+            color: #856404;
+        }
+        .content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        footer {
+            margin-top: 40px;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #ddd;
+        }
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Legacy .NET Framework 4.8 MVC Application</h1>
+            <p>Configuration Anti-Patterns Demonstration</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="warning-banner">
+            <h3>⚠️ Educational Example - Configuration Anti-Patterns</h3>
+            <p>
+                This application demonstrates <strong>legacy configuration patterns that should NOT be used</strong>
+                in modern applications. It shows how .NET Framework 4.8 applications commonly stored:
+            </p>
+            <ul>
+                <li>Database connection strings with embedded passwords</li>
+                <li>SFTP credentials in plain text</li>
+                <li>Azure AD client secrets in Web.config</li>
+                <li>API keys and encryption keys in source control</li>
+                <li>Network share credentials</li>
+            </ul>
+            <p><strong>Modern Approach:</strong> Use Azure Key Vault, managed identities, and environment-specific configuration.</p>
+        </div>
+
+        <div class="content">
+            @RenderBody()
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>UKHSA .NET Modernisation Example &copy; 2024</p>
+            <p>This is a reference implementation showing legacy patterns for educational purposes.</p>
+        </div>
+    </footer>
+</body>
+</html>
