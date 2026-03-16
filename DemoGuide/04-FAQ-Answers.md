@@ -217,25 +217,6 @@ Once stable and tested, decommission legacy version."
 
 ---
 
-## Questions You Might Not Know
-
-### Q: "How does [specific technical detail] work?"
-
-**A:** "That's a great technical question. I don't have the specific details on that, but let me connect you with our .NET specialist who can provide an in-depth explanation. Would you like me to arrange that?"
-
----
-
-### Q: "What about [edge case or unusual scenario]?"
-
-**A:** "That's an interesting scenario I haven't encountered. The migration playbooks cover typical cases. For specific edge cases, I recommend:
-1. Reviewing Microsoft's documentation on that specific topic
-2. Consulting with our .NET team who have deeper technical expertise
-3. Testing in a development environment to validate the approach
-
-Would you like me to facilitate a deeper technical discussion on this?"
-
----
-
 ## Closing Responses
 
 **If question relates to playbooks:**
