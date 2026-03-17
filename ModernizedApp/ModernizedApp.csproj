@@ -34,4 +34,25 @@
     <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="8.0.0" />
   </ItemGroup>
 
+  <!--
+    Frontend build integration — runs npm and webpack as part of dotnet build.
+    REPLACES: BundleConfig.cs registration in Global.asax.cs (LegacyMvcApp).
+
+    NpmInstall: runs once when node_modules/ is absent (first clone or after rm -rf node_modules).
+    NpmBuild:   incremental — webpack only reruns if source files or config changed.
+                Inputs/Outputs pair tells MSBuild to skip this target when outputs are up-to-date.
+  -->
+  <Target Name="NpmInstall" BeforeTargets="Build"
+          Condition="!Exists('$(MSBuildProjectDirectory)/node_modules')">
+    <Message Text="Running npm install..." Importance="high" />
+    <Exec Command="npm install" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+
+  <Target Name="NpmBuild" BeforeTargets="Build" AfterTargets="NpmInstall"
+          Inputs="src/js/main.js;src/css/main.css;webpack.config.js"
+          Outputs="wwwroot/dist/bundle.js;wwwroot/dist/bundle.css">
+    <Message Text="Running webpack build..." Importance="high" />
+    <Exec Command="npm run build" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+
 </Project>

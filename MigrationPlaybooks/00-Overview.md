@@ -43,7 +43,7 @@ Each playbook includes an estimated time to complete. These are rough guides:
 - **Medium** (1-2 hours): Code migrations, testing
 - **Long** (2-4 hours): Complex migrations, Azure resource setup
 
-**Total Migration Time:** Approximately 16-24 hours for a typical application, spread over 1-2 weeks.
+**Total Migration Time:** Approximately 18-27 hours for a typical application, spread over 1-2 weeks.
 
 ### Playbook Structure
 
@@ -113,6 +113,12 @@ What playbook comes next
 | 14 | Deploy to Azure | 1-2 hours | Deploy and configure in Azure |
 | 15 | Secrets Rotation Procedures | 1 hour | Setup ongoing secret management |
 
+### Phase 5: Frontend Modernization (Playbook 16)
+
+| Playbook | Title | Time | Description |
+|----------|-------|------|-------------|
+| 16 | Frontend Asset Modernization | 2-3 hours | Replace BundleConfig.cs + NuGet Bootstrap/jQuery with npm + Webpack 5 + Bootstrap 5 |
+
 ### Reference Materials
 
 | Document | Purpose |
@@ -172,6 +178,7 @@ These playbooks support two strategies:
 - ✅ Controllers (update to use DI)
 - ✅ Services (add interfaces, use DI)
 - ✅ Authentication (update to Microsoft.Identity.Web)
+- ✅ Frontend assets (BundleConfig.cs → npm + Webpack + wwwroot/dist/)
 
 **Code that stays mostly the same:**
 - ✅ Domain models (Patient, Order, etc.)

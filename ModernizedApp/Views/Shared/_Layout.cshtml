@@ -4,84 +4,55 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ModernizedApp</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f5f5f5;
-        }
-        header {
-            background-color: #0066cc;
-            color: white;
-            padding: 1rem 2rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        nav {
-            display: flex;
-            gap: 2rem;
-            margin-top: 1rem;
-        }
-        nav a {
-            color: white;
-            text-decoration: none;
-            padding: 0.5rem 1rem;
-            border-radius: 4px;
-            transition: background-color 0.2s;
-        }
-        nav a:hover {
-            background-color: rgba(255,255,255,0.1);
-        }
-        .container {
-            max-width: 1200px;
-            margin: 2rem auto;
-            padding: 0 2rem;
-        }
-        .badge {
-            display: inline-block;
-            background-color: #00aa00;
-            color: white;
-            padding: 0.25rem 0.75rem;
-            border-radius: 12px;
-            font-size: 0.875rem;
-            font-weight: 600;
-            margin-left: 0.5rem;
-        }
-        footer {
-            text-align: center;
-            padding: 2rem;
-            color: #666;
-            border-top: 1px solid #ddd;
-            margin-top: 4rem;
-        }
-    </style>
+    @* MODERN: webpack bundles Bootstrap CSS + custom styles into wwwroot/dist/bundle.css *@
+    @* LEGACY equivalent: @Styles.Render("~/Content/css") from BundleConfig.cs *@
+    <link rel="stylesheet" href="~/dist/bundle.css" />
 </head>
 <body>
-    <header>
-        <h1>
-            UKHSA .NET Modernization Demo
-            <span class="badge">.NET 8</span>
-        </h1>
-        <nav>
-            <a asp-controller="Home" asp-action="Index">Home</a>
-            <a asp-controller="Home" asp-action="About">About</a>
-            <a asp-controller="Data" asp-action="Index">Configuration</a>
-        </nav>
-    </header>
+    @* Bootstrap 5 responsive navbar — replaces custom <header> + <nav> with inline styles *@
+    <nav class="navbar navbar-expand-lg navbar-ukhsa">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="#">
+                UKHSA .NET Modernization Demo
+                <span class="badge bg-success ms-2">.NET 8</span>
+            </a>
+            <button class="navbar-toggler border-light" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="About">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Data" asp-action="Index">Configuration</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
 
-    <div class="container">
+    <div class="container my-4">
         <main role="main">
             @RenderBody()
         </main>
     </div>
 
-    <footer>
-        <p>&copy; 2026 - ModernizedApp - Demonstrating .NET 8 Best Practices</p>
-        <p style="font-size: 0.875rem; color: #999;">
+    <footer class="text-center py-4 mt-4">
+        <p class="mb-1">&copy; 2026 - ModernizedApp - Demonstrating .NET 8 Best Practices</p>
+        <p style="font-size: 0.875rem; color: #999;" class="mb-0">
             Compare with LegacyMvcApp to see the differences between .NET Framework 4.8 and .NET 8
         </p>
     </footer>
 
+    @* MODERN: webpack bundles jQuery + Bootstrap JS into wwwroot/dist/bundle.js *@
+    @* LEGACY equivalent: @Scripts.Render("~/bundles/jquery") + @Scripts.Render("~/bundles/bootstrap") *@
+    <script src="~/dist/bundle.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

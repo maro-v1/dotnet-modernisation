@@ -1,0 +1,18 @@
+# Build outputs
+**/bin/
+**/obj/
+
+# Visual Studio
+*.user
+.vs/
+*.suo
+
+# npm / Node
+node_modules/
+
+# Webpack build artefacts — keep the directory placeholder, ignore generated files
+ModernizedApp/wwwroot/dist/*
+!ModernizedApp/wwwroot/dist/.gitkeep
+
+# macOS
+.DS_Store
