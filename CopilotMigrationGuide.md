@@ -600,6 +600,12 @@ For each issue, provide the fix.
 
 ---
 
+> **Jump to frontend:** If you are only working on frontend modernisation (replacing BundleConfig.cs + NuGet Bootstrap/jQuery with npm + Webpack 5 + Bootstrap 5), skip to [Phase 6](#phase-6-frontend-asset-modernisation) now.
+
+---
+
+---
+
 ### Prompt 20 — Generate Unit Tests
 
 **Mode:** Agent Mode recommended (creates test project and files)
@@ -716,6 +722,259 @@ For anything missing, provide the specific code or file I need to add.
 
 ---
 
+## Phase 6: Frontend Asset Modernisation
+
+*Goal: Replace `BundleConfig.cs` + NuGet-delivered Bootstrap/jQuery with npm + Webpack 5 — eliminating `System.Web.Optimization` entirely.*
+
+> **Standalone use:** This phase is self-contained. If you are only modernising the frontend and the backend is already on .NET 8, start here. If you are mid-migration, complete Phases 1–5 first.
+
+---
+
+### Prompt 23 — Analyse the Legacy Frontend
+
+**Mode:** Copilot Chat
+
+```
+@workspace Analyse the frontend asset pipeline in LegacyMvcApp/. I want to understand exactly how Bootstrap and jQuery are delivered to the browser before I replace it.
+
+Specifically, explain:
+1. What #file:LegacyMvcApp/App_Start/BundleConfig.cs does — what bundles it defines, what files they include, and how they are registered at startup (via Global.asax.cs)
+2. How @Styles.Render and @Scripts.Render in #file:LegacyMvcApp/Views/Shared/_Layout.cshtml connect to those bundles
+3. Where Bootstrap and jQuery physically live in the project (Scripts/ and Content/) and how they got there (NuGet packages.config)
+4. What System.Web.Optimization actually does at runtime (concatenation, minification, cache-busting)
+5. Why this approach is incompatible with .NET 8 (System.Web is removed entirely)
+
+Present this as a "how it works today" picture before showing the modern alternative.
+```
+
+**What to check after:**
+- Clear explanation of the `BundleTable.Bundles` → `@Scripts.Render` / `@Styles.Render` render pipeline
+- `Microsoft.AspNet.Web.Optimization` and `WebGrease` NuGet packages identified in `packages.config`
+- Understanding that `System.Web.Optimization` is a .NET Framework assembly — no .NET 8 equivalent
+- Physical location of Bootstrap/jQuery files (`Scripts/bootstrap.js`, `Content/bootstrap.css`) explained as NuGet artefacts
+
+---
+
+### Prompt 24 — Compare Legacy and Modern Frontend Stacks
+
+**Mode:** Copilot Chat
+
+```
+@workspace Give me a direct side-by-side comparison of the legacy and modern frontend asset pipelines for this project.
+
+Legacy (LegacyMvcApp/):
+- #file:LegacyMvcApp/App_Start/BundleConfig.cs
+- #file:LegacyMvcApp/packages.config (Bootstrap/jQuery NuGet entries)
+- #file:LegacyMvcApp/Views/Shared/_Layout.cshtml (@Styles.Render / @Scripts.Render)
+
+Modern (ModernizedApp/):
+- #file:ModernizedApp/webpack.config.js
+- #file:ModernizedApp/package.json
+- #file:ModernizedApp/src/js/main.js
+- #file:ModernizedApp/src/css/main.css
+- #file:ModernizedApp/Views/Shared/_Layout.cshtml (<link href="~/dist/bundle.css"> / <script src="~/dist/bundle.js">)
+
+For each concept, produce a mapping table with columns: Concept | Legacy | Modern | Why it changed.
+
+Cover:
+- Package manager (NuGet vs npm)
+- Bundle definition (C# code vs JS config file)
+- CSS and JS output location (Content/, Scripts/ vs wwwroot/dist/)
+- How the layout references assets (@Styles.Render vs <link>)
+- Minification and transpilation (System.Web.Optimization vs webpack --mode production + Babel)
+- Build integration (Global.asax.cs registration vs MSBuild npm targets in .csproj)
+```
+
+**What to check after:**
+- A clear 1:1 mapping for every concept (no gaps)
+- `BundleConfig.cs` correctly mapped to `webpack.config.js`
+- `@Scripts.Render` / `@Styles.Render` correctly mapped to static `<script>` / `<link>` tags referencing `~/dist/`
+- NuGet Bootstrap/jQuery packages mapped to `npm install bootstrap jquery`
+
+---
+
+### Prompt 25 — Create package.json and webpack.config.js
+
+**Mode:** Agent Mode recommended (creates both files)
+
+```
+@workspace Create the npm build configuration for my migrated .NET 8 application. Use #file:ModernizedApp/package.json and #file:ModernizedApp/webpack.config.js as the reference implementation.
+
+Create package.json at the root of my new project with:
+1. npm scripts: "build" (webpack production), "build:dev" (webpack development), "watch" (webpack watch mode)
+2. dependencies: bootstrap@^5.3.3, jquery@^3.7.1
+3. devDependencies: webpack, webpack-cli, css-loader, mini-css-extract-plugin, babel-loader, @babel/core, @babel/preset-env
+
+Create webpack.config.js with:
+1. Entry point: ./src/js/main.js
+2. Output: wwwroot/dist/bundle.js (with clean: true to remove stale artefacts)
+3. CSS rule: css-loader + MiniCssExtractPlugin → wwwroot/dist/bundle.css
+4. JS rule: babel-loader with @babel/preset-env (transpile modern JS to ES5)
+5. MiniCssExtractPlugin configured to output bundle.css
+
+Add comments to webpack.config.js showing the legacy BundleConfig.cs equivalent for each section, so a .NET developer can see exactly what this replaces.
+
+Explain:
+- Why npm replaces NuGet for frontend packages
+- Why webpack replaces System.Web.Optimization
+- What "clean: true" does and why it matters
+- What Babel does and why it's needed
+```
+
+**What to check after:**
+- `package.json` has all three npm scripts (`build`, `build:dev`, `watch`)
+- `webpack.config.js` entry is `./src/js/main.js`, output goes to `wwwroot/dist/`
+- `MiniCssExtractPlugin` outputs `bundle.css` alongside `bundle.js`
+- `babel-loader` configured with `@babel/preset-env`
+- Comments in `webpack.config.js` cross-reference the `BundleConfig.cs` equivalents
+- `clean: true` present in the output configuration
+
+---
+
+### Prompt 26 — Create the JavaScript and CSS Source Files
+
+**Mode:** Agent Mode recommended (creates src/ directory and files)
+
+```
+@workspace Create the JavaScript and CSS source files for my .NET 8 application's webpack build. These replace the ad-hoc scripts and stylesheets scattered across LegacyMvcApp/Scripts/ and LegacyMvcApp/Content/.
+
+Use #file:ModernizedApp/src/js/main.js and #file:ModernizedApp/src/css/main.css as reference.
+
+Create src/js/main.js that:
+1. Imports ../css/main.css (webpack will extract this into bundle.css via MiniCssExtractPlugin)
+2. Imports bootstrap (Bootstrap 5 JavaScript — includes Popper.js, no separate bundle needed)
+3. Imports jQuery and exposes it on window.$ and window.jQuery (so inline Razor scripts can use $)
+4. Initialises Bootstrap 5 tooltips on DOMContentLoaded
+
+Create src/css/main.css that:
+1. Imports bootstrap/dist/css/bootstrap.min.css (replaces the NuGet-delivered bootstrap.css)
+2. Defines any custom application styles (navbar, cards, footer, etc.)
+
+Add comments to main.js mapping each import to its legacy equivalent in BundleConfig.cs:
+- import $ from 'jquery' ← ScriptBundle("~/bundles/jquery")
+- import 'bootstrap' ← ScriptBundle("~/bundles/bootstrap")
+- import '../css/main.css' ← StyleBundle("~/Content/css")
+
+Explain why window.$ = $ is needed when using webpack (modules are scoped by default, unlike browser globals).
+```
+
+**What to check after:**
+- `src/js/main.js` imports CSS, Bootstrap, and jQuery in the correct order
+- `window.$ = $` and `window.jQuery = $` present for Razor view compatibility
+- `src/css/main.css` uses `@import 'bootstrap/dist/css/bootstrap.min.css'`
+- Comments in `main.js` reference the legacy `BundleConfig.cs` equivalents
+- No inline `<script>` tags or CDN links — everything goes through webpack
+
+---
+
+### Prompt 27 — Update _Layout.cshtml to Use Webpack Output
+
+**Mode:** Agent Mode recommended (edits the file directly)
+
+```
+@workspace Update my application's _Layout.cshtml to use the webpack-generated assets instead of the legacy BundleConfig bundle renderers.
+
+Compare #file:LegacyMvcApp/Views/Shared/_Layout.cshtml with #file:ModernizedApp/Views/Shared/_Layout.cshtml and apply these specific changes to my layout:
+
+1. In <head>: replace @Styles.Render("~/Content/css") with:
+   <link rel="stylesheet" href="~/dist/bundle.css" />
+
+2. Before </body>: replace @Scripts.Render("~/bundles/jquery") and @Scripts.Render("~/bundles/bootstrap") with:
+   <script src="~/dist/bundle.js"></script>
+
+3. Add @await RenderSectionAsync("Scripts", required: false) after the bundle.js script tag, to allow individual views to inject page-specific scripts
+
+4. Remove any @using System.Web.Optimization directive if present
+
+5. Remove the @Scripts.Render / @Styles.Render HTML helper calls — these don't exist in ASP.NET Core
+
+Add inline comments next to the new <link> and <script> tags explaining what they replace and where the files come from (webpack build → wwwroot/dist/).
+
+Explain why ~/dist/ works: UseStaticFiles() middleware in Program.cs serves everything under wwwroot/.
+```
+
+**What to check after:**
+- Zero `@Styles.Render` or `@Scripts.Render` calls remain
+- `<link rel="stylesheet" href="~/dist/bundle.css" />` is in `<head>`
+- `<script src="~/dist/bundle.js"></script>` is just before `</body>`
+- `@await RenderSectionAsync("Scripts", required: false)` is present after the script tag
+- No `System.Web.Optimization` namespace references
+- Comments explain the `~/dist/` path and the webpack source
+
+---
+
+### Prompt 28 — Integrate npm Build with .NET Build Pipeline
+
+**Mode:** Copilot Chat (or Agent Mode to edit the .csproj directly)
+
+```
+@workspace I need npm and webpack to run automatically as part of dotnet build, so I never have to run them separately. Show me how to add MSBuild targets to my .csproj file.
+
+Use #file:ModernizedApp/ModernizedApp.csproj as the reference — look at the NpmInstall and NpmBuild targets at the bottom of the file.
+
+Explain:
+1. What the NpmInstall target does and when it runs (Condition="!Exists('node_modules')")
+2. What the NpmBuild target does — how BeforeTargets="Build" hooks it into dotnet build
+3. What Inputs/Outputs on NpmBuild do — why this makes the target incremental (skipped when bundle files are already up to date)
+4. Why AfterTargets="NpmInstall" ensures the correct execution order
+5. How this compares to the legacy approach (BundleConfig.cs ran at runtime, not build time)
+
+Provide the exact XML to add to my .csproj file.
+
+Also explain the developer workflow:
+- First build: npm install + webpack run automatically
+- Subsequent builds: webpack skipped if src/js/main.js, src/css/main.css, webpack.config.js haven't changed
+- Active frontend development: run "npm run watch" in a separate terminal for instant rebuilds
+```
+
+**What to check after:**
+- `NpmInstall` target has `Condition="!Exists('$(MSBuildProjectDirectory)/node_modules')"`
+- `NpmBuild` target has `BeforeTargets="Build"` and `AfterTargets="NpmInstall"`
+- `Inputs` lists `src/js/main.js;src/css/main.css;webpack.config.js`
+- `Outputs` lists `wwwroot/dist/bundle.js;wwwroot/dist/bundle.css`
+- Understanding that incremental builds skip webpack when outputs are newer than inputs
+- `npm run watch` workflow explained for active development
+
+---
+
+### Prompt 29 — Frontend Build Validation
+
+**Mode:** Copilot Chat
+
+```
+@workspace Help me validate that my frontend modernisation is complete. Walk me through the verification steps.
+
+1. **Build check** — what should happen when I run `dotnet build` for the first time after these changes? What output should I see for the npm install and webpack steps?
+
+2. **Output check** — after a successful build, what files should exist in wwwroot/dist/? What should I check inside bundle.js and bundle.css to confirm Bootstrap and jQuery were bundled correctly?
+
+3. **Runtime check** — when I run `dotnet run` and open the app in a browser, how do I verify in browser DevTools that:
+   - bundle.css is loading (Network tab)
+   - bundle.js is loading (Network tab)
+   - Bootstrap styles are applied (no unstyled HTML)
+   - $ is available in the browser console (jQuery global exposed)
+   - Bootstrap tooltips initialise correctly
+
+4. **Completeness check** — verify that NO legacy patterns remain:
+   - No @Styles.Render or @Scripts.Render in any .cshtml file
+   - No System.Web.Optimization references in any .cs file
+   - No Bootstrap or jQuery NuGet packages in .csproj (they're now in package.json)
+   - wwwroot/dist/ is in .gitignore (build artefacts should not be committed)
+
+5. **Production build check** — what's the difference between `npm run build` (production) and `npm run build:dev` (development)? How do I verify minification is happening in production mode?
+```
+
+**What to check after:**
+- `dotnet build` output shows "Running npm install..." and "Running webpack build..." on first run
+- `wwwroot/dist/bundle.js` and `wwwroot/dist/bundle.css` exist after build
+- Browser DevTools Network tab shows both files loading with HTTP 200
+- `$` is defined in the browser console (jQuery available globally)
+- Zero `@Styles.Render` / `@Scripts.Render` calls found by searching the codebase
+- `wwwroot/dist/` listed in `.gitignore`
+- Production `bundle.js` is minified (no whitespace/comments)
+
+---
+
 ## Quick Reference: Key Concepts
 
 If Copilot uses terms you don't recognise, paste these follow-up prompts:
@@ -757,6 +1016,7 @@ Use this checklist to track your progress:
 - [ ] **Phase 3**: Code migrated — controllers, services, views, models all updated
 - [ ] **Phase 4**: Security integrated — Key Vault, Managed Identity, security audit passed
 - [ ] **Phase 5**: Tests passing, build clean, migration completeness check done
+- [ ] **Phase 6**: Frontend modernised — npm + Webpack replacing BundleConfig.cs, `dotnet build` runs webpack, no `@Scripts.Render` / `@Styles.Render` remain
 
 ---
 
@@ -779,6 +1039,12 @@ If Copilot gives an incomplete or unexpected response:
 | Generated code won't compile | Run `dotnet build`, paste errors into Prompt 21 |
 | Missing NuGet packages | Run `dotnet restore` or ask Copilot to check the `.csproj` |
 | Views don't render | Check that `_ViewImports.cshtml` exists with Tag Helper registration |
+| `@Styles.Render` / `@Scripts.Render` cause errors | Remove them — these are `System.Web.Optimization` helpers that don't exist in ASP.NET Core; replace with `<link>` / `<script>` pointing to `~/dist/` |
+| `wwwroot/dist/bundle.js` not found (404) | Run `npm run build` (or `dotnet build`) to generate the webpack output; check `wwwroot/dist/` exists |
+| `npm install` or `webpack` not found | Install Node.js (includes npm); run `npm install` in the project root to restore `node_modules/` |
+| `dotnet build` doesn't run webpack | Check the `NpmBuild` MSBuild target exists in `.csproj`; verify `Inputs`/`Outputs` paths match your source files |
+| webpack builds but Bootstrap styles don't apply | Confirm `@import 'bootstrap/dist/css/bootstrap.min.css'` is in `src/css/main.css` and that `bundle.css` is linked in `_Layout.cshtml` |
+| `$` is undefined in browser console | Confirm `window.$ = $` and `window.jQuery = $` are set in `src/js/main.js` after the jQuery import |
 
 ---
 
@@ -786,7 +1052,8 @@ If Copilot gives an incomplete or unexpected response:
 
 - [ModernizedApp/README.md](ModernizedApp/README.md) — Detailed explanation of all modern patterns used
 - [ModernizedApp/Configuration/KeyVaultSetup.md](ModernizedApp/Configuration/KeyVaultSetup.md) — Step-by-step Azure Key Vault setup
-- [MigrationPlaybooks/](MigrationPlaybooks/) — Additional detailed migration playbooks (15 guides)
+- [MigrationPlaybooks/](MigrationPlaybooks/) — Additional detailed migration playbooks (16 guides)
+- [MigrationPlaybooks/16-Frontend-Modernization.md](MigrationPlaybooks/16-Frontend-Modernization.md) — Deep-dive on BundleConfig.cs → npm + Webpack 5 migration
 - [MigrationPlaybooks/Troubleshooting-CommonIssues.md](MigrationPlaybooks/Troubleshooting-CommonIssues.md) — Solutions to common migration problems
 - [MigrationPlaybooks/QuickReference-CommandCheatsheet.md](MigrationPlaybooks/QuickReference-CommandCheatsheet.md) — Useful CLI commands
 
